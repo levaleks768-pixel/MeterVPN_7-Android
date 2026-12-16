@@ -1,0 +1,82 @@
+apply plugin: 'com.android.application'
+
+// Подпись релиза: android/keystore.properties (создаёт Build-Android.ps1 / CI) либо переменные окружения MV_KEYSTORE_*
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+def ksPath = ksProps['storeFile'] ?: System.getenv('MV_KEYSTORE_FILE')
+def ksStorePass = ksProps['storePassword'] ?: System.getenv('MV_KEYSTORE_PASSWORD')
+def ksAlias = ksProps['keyAlias'] ?: System.getenv('MV_KEY_ALIAS')
+def ksKeyPass = ksProps['keyPassword'] ?: System.getenv('MV_KEY_PASSWORD')
+
+android {
+    namespace "com.metervpn.app"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.metervpn.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode Integer.parseInt(System.getenv("MV_VERSION_CODE") ?: "8000")
+        versionName "0.8.0"
+        ndk { abiFilters "arm64-v8a" }
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword ksStorePass
+                keyAlias ksAlias
+                keyPassword ksKeyPass
+            }
+        }
+    }
+    // Ядро Xray запускается как процесс из каталога нативных библиотек, поэтому их нужно распаковывать при установке
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+    lint { abortOnError false }
+    bundle { abi { enableSplit = false } }
+    buildTypes {
+        debug { applicationIdSuffix ".debug"; versionNameSuffix "-debug" }
+        release {
+            if (ksPath) signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

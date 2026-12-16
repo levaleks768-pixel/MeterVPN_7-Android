@@ -1,0 +1,11 @@
+{
+	"appId": "com.metervpn.app",
+	"appName": "MeterVPN",
+	"webDir": "www",
+	"backgroundColor": "#0a0a0a",
+	"android": {
+		"allowMixedContent": false,
+		"adjustMarginsForEdgeToEdge": "disable",
+		"webContentsDebuggingEnabled": false
+	}
+}

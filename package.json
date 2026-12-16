@@ -1,0 +1,17 @@
+{
+  "name": "metervpn-android",
+  "version": "0.8.0",
+  "private": true,
+  "description": "meter VPN for Android",
+  "scripts": {
+    "test": "node test/run.js",
+    "sync": "node scripts/prepare-www.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

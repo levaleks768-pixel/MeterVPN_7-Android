@@ -1,0 +1,165 @@
+/* meter VPN для Android: лёгкий и плавный мобильный интерфейс.
+   Без backdrop-filter, без бесконечных анимаций рамок, без filter-переходов — только transform/opacity. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body.android{display:block;padding:0;min-height:0;background:#0a0a0a;-webkit-user-select:none;user-select:none;font-size:15px}
+body.android input,body.android textarea{-webkit-user-select:text;user-select:text}
+body.android .win{display:flex;flex-direction:column;width:100%;max-width:none;height:100%;border:0;border-radius:0;box-shadow:none;background-color:#0a0a0a;background-image:var(--bgimg);background-size:cover;background-position:center}
+.noflow .aur{display:none}
+/* меньше работы для отрисовки */
+.gl:before,.pill:before,.sc:before,.fab:before{animation:none!important}
+.srv.gl:before,.st.gl:before,.grp.gl:before,.card.gl:before,.dev.gl:before,.toast.gl:before{display:none}
+.gl{text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.25)}
+.sc,.pill,.fab,.toast,.mdl .box,.menu,.mdl{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.btn:hover,.srv:hover,.row:hover,.st:hover,.sc:hover,.sw button:hover,.orb:hover{filter:none;transform:none}
+body.android .orb,body.android nav button,body.android .srv,body.android .btn,body.android .ib2,body.android .gt,body.android .sech{touch-action:manipulation}
+
+/* страницы */
+body.android main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:12px 14px 8px;overflow-x:hidden;overflow-y:auto;border:0;border-radius:0;background:none;transition:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative;z-index:1}
+body.android main.fixed{overflow:hidden;padding-bottom:0}
+body.android .c1{width:100%;max-width:560px;margin:0;padding-bottom:12px}
+.hd h2{font-size:22px;font-weight:500}
+.hd{margin-bottom:10px}
+h3{margin:18px 4px 8px}
+.st{padding:16px}.stats{gap:10px}
+.svr .btn{height:38px}
+
+/* главная */
+.home{width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;min-height:0;padding:0;margin:0}
+.top{display:flex;align-items:center;gap:6px;height:50px;flex:none}
+.top .logo{width:30px;height:30px;border-radius:9px;margin-right:6px;object-fit:cover;flex:none}
+.top b{flex:1;font-weight:500;font-size:18px;letter-spacing:.2px;min-width:0}
+.ib2{all:unset;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--tx);flex:none;transition:background .3s var(--e),transform .35s var(--e)}
+.ib2 svg{width:23px;height:23px;transition:transform .45s var(--e)}
+.ib2:active{transform:scale(.88);background:rgba(255,255,255,.14)}
+.ib2.on{background:rgba(255,255,255,.14)}.ib2.on .pl{transform:rotate(45deg)}
+.ib2[data-s=asc],.ib2[data-s=desc]{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px var(--c1)}
+.ib2[data-s=desc] svg{transform:scaleY(-1)}
+.ib2.spin svg{animation:rot 1s linear infinite}
+.hero{display:flex;flex-direction:column;align-items:center;flex:none;padding-top:2px}
+body.android .orb{width:calc(clamp(110px,20vh,164px)*var(--os));height:calc(clamp(110px,20vh,164px)*var(--os));filter:drop-shadow(0 14px 16px rgba(0,0,0,.5));transition:transform .45s var(--e)}
+.orb:active{transform:scale(.94)}
+.orb:before{content:"";position:absolute;inset:-16%;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--nc) 60%,transparent),transparent 72%);opacity:var(--nA);transition:opacity .9s var(--e)}
+.orb.on:before,.orb.busy:before{opacity:var(--nB)}
+.orb .rg,.orb.on .rg{transition:none}
+.pill{height:38px;margin:10px 0 10px;padding:0 20px 0 16px;gap:12px;font-size:14px}
+.scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -14px;padding:4px 14px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.scr>.card{max-width:none}
+
+/* подписки */
+@keyframes gIn{from{opacity:0;transform:translateY(10px)}}
+.gc{display:block;border-radius:calc(20px*var(--r));margin-bottom:10px;position:relative;padding:0;animation:gIn .45s var(--e) both;animation-delay:calc(var(--i,0)*40ms)}
+.gh{display:flex;align-items:center;position:relative;z-index:1}
+.gt{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:14px 6px 14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gt .cv{width:20px;height:20px;flex:none;color:var(--mu);transition:transform .45s var(--e)}
+.gc.open .gt .cv,.sec.open .cv{transform:rotate(90deg)}
+.gc .stt b{font-weight:500;font-size:15.5px}
+.gc .sub{display:block;font-size:12.5px;color:var(--mu);max-height:0;opacity:0;overflow:hidden;transition:max-height .4s var(--e),opacity .3s var(--e)}
+.gc.open .sub{max-height:18px;opacity:1}
+.sdot{width:8px;height:8px;border-radius:50%;flex:none;margin-right:2px;background:var(--c1);box-shadow:0 0 10px var(--c1)}
+.dots{margin-right:6px;width:42px;height:42px}
+.gb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--e);position:relative;z-index:1}
+.gc.open>.gb,.sec.open>.gb{grid-template-rows:1fr}
+.gb>.gi{min-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .35s var(--e),visibility 0s .5s}
+.gc.open>.gb>.gi,.sec.open>.gb>.gi{opacity:1;visibility:visible;transition:opacity .4s .05s var(--e),visibility 0s}
+.gx{padding:0 12px 12px}
+.si{padding:0 6px 4px;font-size:12.5px;color:var(--mu)}
+.list{margin-top:0;gap:0}
+.srv{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 4px 4px 14px;margin-top:6px;border-radius:calc(14px*var(--r));background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);cursor:pointer;font-size:14.5px;transition:background .3s var(--e),border-color .3s var(--e),transform .25s var(--e)}
+.srv:active{transform:scale(.985);background:rgba(255,255,255,.1)}
+.srv.sel{background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--c1) 70%,transparent);box-shadow:none}
+.srv.live .pd{background:var(--nc);box-shadow:0 0 10px var(--nc)}
+.srv .ms{min-width:58px;font-size:12.5px}
+.srv small{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srv .star{width:38px;height:38px}
+.srv .star svg{width:19px;height:19px}
+.srv .ed{width:0;opacity:0;overflow:hidden;pointer-events:none;margin-left:-4px;transition:width .35s var(--e),opacity .3s var(--e),margin .35s var(--e)}
+.srv.sel .ed{width:38px;opacity:1;pointer-events:auto;margin-left:0}
+.srv.sel .ed svg{transform:none}
+.gc.emp{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:28px 18px;border-radius:calc(22px*var(--r));text-align:center;cursor:pointer;position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--pn) calc(var(--g)*135%),transparent),color-mix(in srgb,var(--pn) calc(var(--g)*45%),transparent));border:1px solid rgba(255,255,255,.1)}
+.gc.emp svg{width:34px;height:34px;margin-bottom:6px}
+.gc.emp b{font-weight:500;font-size:16px}
+.gc.emp span{color:var(--mu);font-size:13px}
+
+/* добавление ссылки: выпадающая панель сверху */
+.addb{position:absolute;left:12px;right:12px;bottom:calc(var(--kb,0px) + 8px);z-index:20;max-width:536px;margin:0 auto;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);transition:opacity .2s,transform .2s,bottom .2s,visibility 0s .2s}
+.addb.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .2s,transform .2s,bottom .2s}
+.addr{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;border-radius:calc(28px*var(--r));background-color:rgba(18,18,18,.97)}
+.addr input{all:unset;flex:1;min-width:0;color:var(--tx);font-size:15px;padding:10px 0;-webkit-user-select:text;user-select:text}
+.addr input::placeholder{color:#9a9a9a}
+.addr .ib2{background:rgba(255,255,255,.08);width:42px;height:42px}
+.addr .go{background:color-mix(in srgb,var(--c1) 30%,transparent)}
+
+/* нижняя панель: крупная */
+body.android nav{order:2;flex:none;width:auto!important;margin:4px 10px 10px;padding:6px;display:flex;flex-direction:row;justify-content:space-around;gap:2px;border-radius:30px;background:rgba(20,20,20,.96);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.45);position:relative;z-index:2;transition:none}
+body.android nav button{all:unset;box-sizing:border-box;flex:1;min-width:0;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;cursor:pointer;color:var(--mu);border-radius:24px;animation:none;transition:color .3s var(--e)}
+body.android nav button .ni{width:58px;height:34px;border-radius:17px;display:grid;place-items:center;transition:background .35s var(--e),transform .35s var(--e)}
+body.android nav button svg{width:26px;height:26px}
+body.android nav button .nl{font-size:11.5px;line-height:1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.android nav button.on{color:#fff;background:none}
+body.android nav button.on .ni{background:rgba(255,255,255,.17)}
+body.android nav button:active .ni{transform:scale(.9)}
+nav button svg,nav button svg *{animation-iteration-count:1!important}
+
+/* настройки: сворачиваемые разделы */
+.sec{margin-bottom:8px}
+.sech{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:52px;padding:0 8px 0 6px;cursor:pointer;font-size:16px;color:var(--tx);font-weight:500;-webkit-tap-highlight-color:transparent}
+.sech .cv{width:20px;height:20px;color:var(--mu);transition:transform .45s var(--e)}
+.sec .gx{padding:0 0 6px}
+.tg{min-height:54px}
+
+/* окна и шторка */
+body.android .mdl{inset:0;padding:0;background:rgba(4,4,4,.62);transition:opacity .35s var(--e),visibility 0s .4s}
+body.android .mdl.open{transition:opacity .35s var(--e),visibility 0s}
+.mdl .box{background:rgba(16,16,16,.97);transition:transform .55s var(--e),opacity .35s var(--e)}
+.mdl.sheet{place-items:end center}
+.mdl.sheet .box{width:100%;max-width:560px;border-radius:calc(28px*var(--r)) calc(28px*var(--r)) 0 0;padding:10px 14px 22px;text-align:left;transform:translateY(100%);opacity:1}
+.mdl.sheet.open .box{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);margin:0 auto 12px}
+.mdl.sheet h2{font-size:17px;font-weight:500;padding:0 8px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;height:54px;padding:0 14px;border-radius:calc(16px*var(--r));cursor:pointer;color:var(--tx);font-size:15.5px;transition:background .25s var(--e)}
+.shb svg{width:22px;height:22px}
+.shb:active{background:rgba(255,255,255,.1)}
+.shb.off{opacity:.4;pointer-events:none}
+.shb.dng.sure{background:rgba(255,90,90,.16);color:#ffb0b0}
+.shb.dng.sure svg{color:#ffb0b0}
+.toast{left:16px;right:16px;bottom:100px;max-width:none;text-align:center;position:absolute;z-index:40}
+.prev{padding:10px 0 0}
+body.android .orb.pv{width:112px;height:112px}
+
+@media (min-width:700px){
+  body.android nav{margin-left:auto;margin-right:auto;width:560px!important;max-width:calc(100% - 20px)}
+}
+@media (prefers-reduced-motion:reduce){.gc,.addb,.gb,.mdl .box{animation:none!important;transition:none!important}}
+
+/* меню «плюс» */
+.am{position:absolute;top:58px;right:12px;z-index:25;width:230px;border-radius:14px;overflow:hidden;background:#1c1c1c;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 28px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+.am.open{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+.am button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 14px;font-size:14px;color:var(--tx)}
+.am button+button{border-top:1px solid rgba(255,255,255,.1)}
+.am button:active{background:rgba(255,255,255,.1)}
+.am svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* клавиатура перекрывает низ, экран не сдвигается */
+body.android main:not(.fixed){padding-bottom:calc(var(--kb,0px) + 8px)}
+body.android .mdl{padding-bottom:calc(var(--kb,0px) + 30px)}
+body.android .toast{bottom:max(86px,calc(var(--kb,0px) + 72px))}
+/* без декоративных бесконечных анимаций */
+body.android nav button,body.android nav button svg,body.android nav button svg *,body.android .fw,body.android .w1,body.android .w2,body.android .mg,body.android .ey,body.android .an,body.android .ico .pl,body.android .orb .gla,body.android .pill,body.android .aur i,body.android .fab,body.android .fab svg{animation:none!important}
+/* прокрутка длинных списков */
+body.android .srv{content-visibility:auto;contain-intrinsic-size:auto 56px}
+body.android .srv.gl{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){.am,.addb{transition:none!important}}
+
+/* главный экран: только кнопка, статус, время и текущий сервер */
+.home.solo .top{justify-content:flex-end}
+.home.solo .hero{flex:1;justify-content:center}
+#htm{min-height:20px;font-variant-numeric:tabular-nums;color:var(--mu)}
+.cur{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;padding:16px;margin-bottom:16px;border-radius:calc(16px*var(--r));background:rgba(255,255,255,.07)}
+.cur b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cur span{flex:none;color:var(--mu)}
+/* производительность: без свечения, теней и декоративных анимаций */
+.aur,.orb:before{display:none!important}
+body.android .gl{box-shadow:none}
+body.android .orb{filter:none}
+body.android .gc,body.android .pill,.pgin,.pgin *{animation:none!important}
+body.android .orb,body.android .ib2{transition:transform .12s}
+.home.solo{align-items:stretch}
+.home.solo .hero{align-items:center}
