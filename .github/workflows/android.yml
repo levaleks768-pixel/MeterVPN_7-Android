@@ -1,0 +1,80 @@
+
+name: Build Android
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Зависимости и проверки
+        run: |
+          npm ci
+          npm test
+
+      - name: Ядро Xray и tun2socks
+        run: node scripts/get-native.js
+
+      - name: Интерфейс и синхронизация Capacitor
+        run: |
+          node scripts/prepare-www.js
+          npx cap sync android
+
+      - name: Ключ подписи
+        env:
+          KS_B64: ${{ secrets.MV_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.MV_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.MV_KEY_ALIAS }}
+        run: |
+          mkdir -p signing
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > signing/metervpn.jks
+            echo "MV_KEY_ALIAS=${KS_ALIAS:-metervpn}" >> "$GITHUB_ENV"
+            echo "MV_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "MV_KEY_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Секреты подписи не заданы: создан временный ключ. Приложение не обновится поверх сборки с другим ключом."
+            PASS=$(openssl rand -hex 12)
+            keytool -genkeypair -keystore signing/metervpn.jks -alias metervpn -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=MeterVPN, O=MeterVPN, C=FI"
+            echo "MV_KEY_ALIAS=metervpn" >> "$GITHUB_ENV"
+            echo "MV_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+            echo "MV_KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          fi
+          echo "MV_KEYSTORE_FILE=$GITHUB_WORKSPACE/signing/metervpn.jks" >> "$GITHUB_ENV"
+          echo "MV_VERSION_CODE=$((8000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      - name: Сборка APK и AAB
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
+
+      - name: Сбор файлов
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/MeterVPN-release.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/MeterVPN-debug.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/MeterVPN-release.aab
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeterVPN-android
+          path: dist/*
